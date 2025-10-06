@@ -65,7 +65,7 @@ export const resolvers = {
       { chartType, period }: { chartType: string; period: string }
     ) => {
       const chartKey = chartType.toLowerCase();
-      const data = mockData.chartData[chartKey]
+      const data = mockData.chartData[chartKey as keyof typeof mockData.chartData]
       
       if (!data) {
         throw new Error(`Chart type ${chartType} not found. Available types: LINE, BAR, PIE, AREA, DOUGHNUT`);
