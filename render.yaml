@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: smartanalytics-server
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm install && npm run build && npx prisma generate && npx prisma db push
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SERVER_PORT
+        value: 4000
