@@ -1,7 +1,9 @@
-//src/schema/typeDefs.ts
 import { gql } from 'graphql-tag';
+import { certificatesTypeDefs } from './certificatesTypeDefs';
 
 export const typeDefs = gql`
+  ${certificatesTypeDefs}
+
   # Scalar customizado para datas
   scalar Date
 
