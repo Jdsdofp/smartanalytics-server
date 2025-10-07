@@ -1,96 +1,79 @@
 import { gql } from 'graphql-tag';
 
 export const certificatesTypeDefs = gql`
-  # ==================== CERTIFICATE MANAGEMENT ====================
+  # ==================== CERTIFICATE TYPES ====================
   
-  type Query {
-    # Analytics gerais de certificados
-    certificateAnalytics: CertificateAnalytics!
-    
-    # Certificados por status de validade
-    certificatesByStatus: [CertificateStatusCount!]!
-    
-    # Top marcas/modelos com mais certificados
-    topBrandsWithCertificates(limit: Int = 10): [BrandCertificateCount!]!
-    
-    # Empresas por categoria de risco
-    companiesByRisk: [CompanyRiskCount!]!
-    
-    # Tendências de emissão de certificados
-    certificateIssuanceTrends(topCompanies: Int = 5): CertificateTrends!
-    
-    # Certificados por departamento
-    certificatesByDepartment: [DepartmentCertificateCount!]!
-    
-    # Lista de certificados (com filtros)
-    certificates(
-      status: CertificateStatus
-      limit: Int = 50
-      offset: Int = 0
-    ): [Certificate!]!
-  }
-
-  # ==================== TYPES ====================
-  
-  type CertificateAnalytics {
-    totalCertificates: Int!
-    expiringNext90Days: Int!
-    expiringPercentage: Float!
-    complianceScore: Float!
-    urgencyScore: Float!
-    issuedLast90Days: Int!
-    issuedPercentage: Float!
-    criticalRiskCompanies: Int!
-  }
-
-  type CertificateStatusCount {
+  type CertificateStatusData {
     status: String!
     count: Int!
     percentage: Float!
     color: String!
   }
 
-  type BrandCertificateCount {
-    brand: String!
-    count: Int!
-  }
-
-  type CompanyRiskCount {
-    riskLevel: String!
-    count: Int!
-    color: String!
-  }
-
-  type CertificateTrends {
-    companies: [String!]!
-    trend7Days: [Int!]!
-    trend30Days: [Int!]!
-    trend90Days: [Int!]!
-  }
-
-  type DepartmentCertificateCount {
-    department: String!
-    count: Int!
-  }
-
   type Certificate {
     id: ID!
-    certificateNumber: String
-    companyName: String
-    brand: String
+    name: String!
+    issueDate: Date!
+    expiryDate: Date!
     status: CertificateStatus!
-    issueDate: String
-    expirationDate: String
-    department: String
-    riskLevel: String
+    organization: String!
+    type: String!
   }
 
-  # ==================== ENUMS ====================
+  # ==================== CERTIFICATE ENUMS ====================
   
   enum CertificateStatus {
-    VALID
+    ACTIVE
+    INACTIVE
     EXPIRED
-    EXPIRING_SOON
-    NO_EXPIRATION
+    PENDING
+    REVOKED
+  }
+
+  # ==================== CERTIFICATE QUERIES ====================
+  
+  extend type Query {
+    # Estatísticas de certificados por status
+    certificatesByStatus: [CertificateStatusData!]!
+    
+    # Lista de todos os certificados
+    certificates(status: CertificateStatus, limit: Int): [Certificate!]!
+    
+    # Certificado por ID
+    certificate(id: ID!): Certificate
+    
+    # Certificados expirando em breve
+    expiringCertificates(days: Int = 30): [Certificate!]!
+  }
+
+  # ==================== CERTIFICATE MUTATIONS ====================
+  
+  extend type Mutation {
+    # Criar novo certificado
+    createCertificate(input: CreateCertificateInput!): Certificate!
+    
+    # Atualizar certificado
+    updateCertificate(id: ID!, input: UpdateCertificateInput!): Certificate!
+    
+    # Revogar certificado
+    revokeCertificate(id: ID!, reason: String): Certificate!
+  }
+
+  # ==================== CERTIFICATE INPUTS ====================
+  
+  input CreateCertificateInput {
+    name: String!
+    issueDate: Date!
+    expiryDate: Date!
+    organization: String!
+    type: String!
+  }
+
+  input UpdateCertificateInput {
+    name: String
+    expiryDate: Date
+    status: CertificateStatus
+    organization: String
+    type: String
   }
 `;
