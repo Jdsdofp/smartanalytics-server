@@ -1,3 +1,4 @@
+// src/schema/typeDefs.ts
 import { gql } from 'graphql-tag';
 
 export const typeDefs = gql`
@@ -7,49 +8,21 @@ export const typeDefs = gql`
   # ==================== QUERIES ====================
   type Query {
     # ==================== ANALYTICS QUERIES ====================
-    # Analytics gerais do dashboard
     analytics: Analytics!
-    
-    # Métricas filtradas por período
     metrics(period: Period!): [Metric!]!
-    
-    # Dados para gráficos
     chartData(chartType: ChartType!, period: Period!): ChartData!
-    
-    # Atividades recentes
     recentActivity(limit: Int = 10): [Activity!]!
-    
-    # Notificações do usuário
     notifications(unreadOnly: Boolean): [Notification!]!
-    
-    # Estatísticas de usuários
     userStats: UserStats!
 
     # ==================== CERTIFICATE QUERIES ====================
-    # Analytics gerais de certificados
     certificateAnalytics: CertificateAnalytics!
-    
-    # Certificados por status de validade
     certificatesByStatus: [CertificateStatusCount!]!
-    
-    # Top marcas/modelos com mais certificados
     topBrandsWithCertificates(limit: Int = 10): [BrandCertificateCount!]!
-    
-    # Empresas por categoria de risco
     companiesByRisk: [CompanyRiskCount!]!
-    
-    # Tendências de emissão de certificados
     certificateIssuanceTrends(topCompanies: Int = 5): CertificateTrends!
-    
-    # Certificados por departamento
     certificatesByDepartment: [DepartmentCertificateCount!]!
-    
-    # Lista de certificados (com filtros)
-    certificates(
-      status: CertificateStatus
-      limit: Int = 50
-      offset: Int = 0
-    ): [Certificate!]!
+    certificates(status: CertificateStatus, limit: Int = 50, offset: Int = 0): [Certificate!]!
   }
 
   # ==================== ANALYTICS TYPES ====================
@@ -126,6 +99,18 @@ export const typeDefs = gql`
 
   # ==================== CERTIFICATE TYPES ====================
   
+  type Certificate {
+    id: ID!
+    certificateNumber: String
+    companyName: String
+    brand: String
+    status: CertificateStatus!
+    issueDate: String
+    expirationDate: String
+    department: String
+    riskLevel: String
+  }
+
   type CertificateAnalytics {
     totalCertificates: Int!
     expiringNext90Days: Int!
@@ -165,18 +150,6 @@ export const typeDefs = gql`
   type DepartmentCertificateCount {
     department: String!
     count: Int!
-  }
-
-  type Certificate {
-    id: ID!
-    certificateNumber: String
-    companyName: String
-    brand: String
-    status: CertificateStatus!
-    issueDate: String
-    expirationDate: String
-    department: String
-    riskLevel: String
   }
 
   # ==================== ENUMS ====================
@@ -235,23 +208,15 @@ export const typeDefs = gql`
   # ==================== MUTATIONS ====================
   
   type Mutation {
-    # Marcar uma notificação como lida
     markNotificationAsRead(id: ID!): Notification!
-    
-    # Marcar todas as notificações como lidas
     markAllNotificationsAsRead: Boolean!
   }
 
   # ==================== SUBSCRIPTIONS ====================
   
   type Subscription {
-    # Atualização de métricas em tempo real
     metricsUpdated: Metric!
-    
-    # Nova atividade no sistema
     newActivity: Activity!
-    
-    # Nova notificação
     newNotification: Notification!
   }
 `;

@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.typeDefs = void 0;
-//src/schema/typeDefs.ts
+// src/schema/typeDefs.ts
 const graphql_tag_1 = require("graphql-tag");
 exports.typeDefs = (0, graphql_tag_1.gql) `
   # Scalar customizado para datas
@@ -9,28 +9,26 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
 
   # ==================== QUERIES ====================
   type Query {
-    # Analytics gerais do dashboard
+    # ==================== ANALYTICS QUERIES ====================
     analytics: Analytics!
-    
-    # Métricas filtradas por período
     metrics(period: Period!): [Metric!]!
-    
-    # Dados para gráficos
     chartData(chartType: ChartType!, period: Period!): ChartData!
-    
-    # Atividades recentes
     recentActivity(limit: Int = 10): [Activity!]!
-    
-    # Notificações do usuário
     notifications(unreadOnly: Boolean): [Notification!]!
-    
-    # Estatísticas de usuários
     userStats: UserStats!
+
+    # ==================== CERTIFICATE QUERIES ====================
+    certificateAnalytics: CertificateAnalytics!
+    certificatesByStatus: [CertificateStatusCount!]!
+    topBrandsWithCertificates(limit: Int = 10): [BrandCertificateCount!]!
+    companiesByRisk: [CompanyRiskCount!]!
+    certificateIssuanceTrends(topCompanies: Int = 5): CertificateTrends!
+    certificatesByDepartment: [DepartmentCertificateCount!]!
+    certificates(status: CertificateStatus, limit: Int = 50, offset: Int = 0): [Certificate!]!
   }
 
-  # ==================== TYPES ====================
+  # ==================== ANALYTICS TYPES ====================
   
-  # Analytics principais do dashboard
   type Analytics {
     totalUsers: Int!
     totalRevenue: Float!
@@ -39,7 +37,6 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     growthRate: Float!
   }
 
-  # Métrica individual
   type Metric {
     id: ID!
     name: String!
@@ -50,14 +47,12 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     category: MetricCategory!
   }
 
-  # Dados estruturados para gráficos
   type ChartData {
     labels: [String!]!
     datasets: [Dataset!]!
     type: ChartType!
   }
 
-  # Dataset de um gráfico
   type Dataset {
     label: String!
     data: [Float!]!
@@ -66,7 +61,6 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     fill: Boolean
   }
 
-  # Atividade do sistema
   type Activity {
     id: ID!
     user: String!
@@ -76,7 +70,6 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     status: ActivityStatus!
   }
 
-  # Notificação
   type Notification {
     id: ID!
     title: String!
@@ -86,7 +79,6 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     timestamp: Date!
   }
 
-  # Estatísticas de usuários
   type UserStats {
     totalSessions: Int!
     avgSessionDuration: Float!
@@ -95,23 +87,75 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     deviceBreakdown: DeviceBreakdown!
   }
 
-  # Estatística de página
   type PageStat {
     page: String!
     views: Int!
     avgTime: Float!
   }
 
-  # Distribuição por dispositivo
   type DeviceBreakdown {
     mobile: Float!
     desktop: Float!
     tablet: Float!
   }
 
+  # ==================== CERTIFICATE TYPES ====================
+  
+  type Certificate {
+    id: ID!
+    certificateNumber: String
+    companyName: String
+    brand: String
+    status: CertificateStatus!
+    issueDate: String
+    expirationDate: String
+    department: String
+    riskLevel: String
+  }
+
+  type CertificateAnalytics {
+    totalCertificates: Int!
+    expiringNext90Days: Int!
+    expiringPercentage: Float!
+    complianceScore: Float!
+    urgencyScore: Float!
+    issuedLast90Days: Int!
+    issuedPercentage: Float!
+    criticalRiskCompanies: Int!
+  }
+
+  type CertificateStatusCount {
+    status: String!
+    count: Int!
+    percentage: Float!
+    color: String!
+  }
+
+  type BrandCertificateCount {
+    brand: String!
+    count: Int!
+  }
+
+  type CompanyRiskCount {
+    riskLevel: String!
+    count: Int!
+    color: String!
+  }
+
+  type CertificateTrends {
+    companies: [String!]!
+    trend7Days: [Int!]!
+    trend30Days: [Int!]!
+    trend90Days: [Int!]!
+  }
+
+  type DepartmentCertificateCount {
+    department: String!
+    count: Int!
+  }
+
   # ==================== ENUMS ====================
   
-  # Períodos de tempo
   enum Period {
     TODAY
     WEEK
@@ -120,7 +164,6 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     YEAR
   }
 
-  # Tipos de gráficos suportados
   enum ChartType {
     LINE
     BAR
@@ -129,14 +172,12 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     DOUGHNUT
   }
 
-  # Direção da tendência
   enum TrendDirection {
     UP
     DOWN
     STABLE
   }
 
-  # Categorias de métricas
   enum MetricCategory {
     SALES
     USERS
@@ -145,7 +186,6 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     REVENUE
   }
 
-  # Status de atividade
   enum ActivityStatus {
     SUCCESS
     PENDING
@@ -153,7 +193,6 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     WARNING
   }
 
-  # Tipos de notificação
   enum NotificationType {
     INFO
     SUCCESS
@@ -161,26 +200,25 @@ exports.typeDefs = (0, graphql_tag_1.gql) `
     ERROR
   }
 
+  enum CertificateStatus {
+    VALID
+    EXPIRED
+    EXPIRING_SOON
+    NO_EXPIRATION
+  }
+
   # ==================== MUTATIONS ====================
   
   type Mutation {
-    # Marcar uma notificação como lida
     markNotificationAsRead(id: ID!): Notification!
-    
-    # Marcar todas as notificações como lidas
     markAllNotificationsAsRead: Boolean!
   }
 
   # ==================== SUBSCRIPTIONS ====================
   
   type Subscription {
-    # Atualização de métricas em tempo real
     metricsUpdated: Metric!
-    
-    # Nova atividade no sistema
     newActivity: Activity!
-    
-    # Nova notificação
     newNotification: Notification!
   }
 `;
